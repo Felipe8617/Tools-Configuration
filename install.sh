@@ -26,6 +26,12 @@ command -v brew >/dev/null || { echo "No se encontró brew tras instalarlo." >&2
 brew bundle --file="$REPO/Brewfile"
 [ -d /Applications/iTerm.app ] || brew install --cask iterm2
 
+# La fuente del perfil de iTerm2 (D2KodingLigatureNFM) debe existir; si no, los íconos de yazi se ven como cuadritos
+if ! ls "$HOME/Library/Fonts"/D2KodingLigatureNerdFontMono-Regular.ttf /Library/Fonts/D2KodingLigatureNerdFontMono-Regular.ttf >/dev/null 2>&1; then
+  echo "AVISO: no se encontró la fuente 'D2KodingLigature Nerd Font Mono'. En iTerm2 elige otra fuente" >&2
+  echo "       terminada en 'Nerd Font Mono' en Settings > Profiles > Tools-Configuration > Text > Font." >&2
+fi
+
 # 3. oh-my-zsh y plugins
 [ -d "$HOME/.oh-my-zsh" ] || RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"

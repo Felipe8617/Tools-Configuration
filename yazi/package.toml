@@ -1,5 +1,7 @@
 # El flavor (catppuccin-macchiato) y el plugin (smart-enter) están incluidos en este repo
 # dentro de flavors/ y plugins/, así que no se descarga nada con `ya pkg`.
+# yazi.toml y keymap.toml no se incluyen a propósito: yazi usa sus valores por defecto de la
+# versión instalada. Para personalizar, crea esos archivos solo con las claves que cambies.
 # Si agregas paquetes con `ya pkg add ...`, se registrarán aquí.
 [plugin]
 deps = []

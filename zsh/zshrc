@@ -3,17 +3,12 @@
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
-export PATH="/usr/local/opt/awscli@1/bin:$PATH"
 
-# Current kube context
-kube_ps1() {
-    SPACESHIP_KUBECONTEXT_SYMBOL=☸️
-    CONTEXT=$(kubectl config current-context)
-    echo "($SPACESHIP_KUBECONTEXT_SYMBOL ${CONTEXT})"
-}
-
-setopt PROMPT_SUBST
-PROMPT='%F{yellow}[%D{%f/%m/%y} %D{%L:%M:%S}]%f %F{yellow}$(kube_ps1)%f %B%F{240}%1~%f%b %# '
+# awscli v1 (solo si está instalado: brew install awscli@1)
+for _d in /opt/homebrew/opt/awscli@1/bin /usr/local/opt/awscli@1/bin; do
+  if [ -d "$_d" ]; then export PATH="$_d:$PATH"; fi
+done
+unset _d
 
 
 # Set name of the theme to load --- if set to "random", it will
@@ -93,6 +88,18 @@ source $ZSH/oh-my-zsh.sh
 
 # User configuration
 
+# Prompt propio (fecha/hora + contexto de kubectl). Está desactivado: el prompt
+# activo es el del tema robbyrussell. Para usarlo, descomenta las 2 líneas de abajo
+# (deben ir después de "source $ZSH/oh-my-zsh.sh" para que el tema no lo pise).
+kube_ps1() {
+    command -v kubectl >/dev/null || return 0
+    local ctx
+    ctx=$(kubectl config current-context 2>/dev/null) || return 0
+    echo "(☸️ ${ctx})"
+}
+# setopt PROMPT_SUBST
+# PROMPT='%F{yellow}[%D{%f/%m/%y} %D{%L:%M:%S}]%f %F{yellow}$(kube_ps1)%f %B%F{240}%1~%f%b %# '
+
 # export MANPATH="/usr/local/man:$MANPATH"
 
 # You may need to manually set your language environment
@@ -128,17 +135,16 @@ k_edit() { kubectl edit deployment/"$1"; }
 k_describe() { kubectl describe pod "$1"; }
 
 
-### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
-export PATH="/Users/ucarvaja/.rd/bin:$PATH"
-### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)
+# Rancher Desktop (solo si está instalado)
+if [ -d "$HOME/.rd/bin" ]; then export PATH="$HOME/.rd/bin:$PATH"; fi
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 
-#fzf
-source <(fzf --zsh)
+#fzf (Ctrl+R historial, Ctrl+T archivos, Alt+C directorios)
+if command -v fzf >/dev/null; then source <(fzf --zsh); fi
 
 #yazi
 function y() {
@@ -148,6 +154,4 @@ function y() {
         [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
         rm -f -- "$tmp"
 }
-
-
-source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+# zsh-autosuggestions se carga como plugin de oh-my-zsh (ver plugins=(...))
